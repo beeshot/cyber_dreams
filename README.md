@@ -15,7 +15,7 @@ Over time you can analyze your dreams in more depth, like see if there are reocc
 
 # prompts that help to analyze dreams with chatgpt
 
-# improve data structure for dreams
+# improve data structure for dreams, consider also different approch like .txt .csv and text anaysis like word count for symbols rahter than extracting symbols oneself
 Date
 Dreams
 Emotions: 
@@ -29,6 +29,8 @@ Personal Interpretation:
 Chat Gpt according to Jung:
 
 # add symboly dictonary and learn how to connect it
+
+# Build Dream interpretation machine that can be hosted on premise
 
 # Other dream-realated projects
 
