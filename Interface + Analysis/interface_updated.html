@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Journal</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+    background: #f7f5f2;
+    color: #333;
+}
+
+h1, h2, h3 {
+    color: #493d5b;
+}
+
+section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+label {
+    display: block;
+    margin: 12px 0 5px;
+}
+
+input[type="text"],
+input[type="date"],
+textarea,
+select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+textarea {
+    min-height: 90px;
+}
+
+input[type="checkbox"] {
+    margin-right: 7px;
+}
+
+button {
+    background: #655477;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    margin: 8px 5px 8px 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #493d5b;
+}
+
+button.secondary {
+    background: #777;
+}
+
+button.danger {
+    background: #a64b4b;
+}
+
+.entry {
+    border-top: 1px solid #ddd;
+    padding: 15px 0;
+}
+
+.entry h3 {
+    margin-bottom: 5px;
+}
+
+.small {
+    color: #777;
+    font-size: 0.9em;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.inline-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.inline-options label {
+    display: inline-block;
+}
+
+pre {
+    background: #f1efed;
+    padding: 12px;
+    overflow-x: auto;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.symbol-card {
+    border-top: 1px solid #ddd;
+    padding: 12px 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>My Dream Journal</h1>
+
+<!-- DREAM ENTRY FORM -->
+<section>
+<h2 id="formHeading">Add a Dream</h2>
+
+<form id="dreamForm">
+
+<label>Date</label>
+<input type="date" id="date" required>
+
+<label>Title</label>
+<input type="text" id="title" placeholder="Dream title">
+
+<label>
+<input type="checkbox" id="menstruation">
+Menstruation
+</label>
+
+<h3>Moon Phase</h3>
+<div class="inline-options">
+<label><input type="checkbox" id="newMoon"> New Moon</label>
+<label><input type="checkbox" id="fullMoon"> Full Moon</label>
+<label><input type="checkbox" id="halfMoon"> Half Moon</label>
+<label><input type="checkbox" id="waningMoon"> Waning Moon</label>
+<label><input type="checkbox" id="waxingMoon"> Waxing Moon</label>
+</div>
+
+<label>Other Astrological Events</label>
+<input type="text" id="moon" placeholder="Optional">
+
+<label>Dream</label>
+<textarea id="dream" required></textarea>
+
+<label>Symbols (separate with commas)</label>
+<input type="text" id="symbols" placeholder="House, Water, Tunnel">
+
+<div id="symbolSuggestions" class="small"></div>
+
+<label>Emotions (separate with commas)</label>
+<input type="text" id="emotions" placeholder="Confusion, Joy, Fear">
+
+<label>Personal Comments</label>
+<textarea id="personal_comments"></textarea>
+
+<label>Personal Interpretation</label>
+<textarea id="personal_interpretation"></textarea>
+
+<label>Interpretation by GPT</label>
+<textarea id="interpretation_by_GPT"></textarea>
+
+<button type="submit" id="submitDream">Add Dream</button>
+<button type="button" class="secondary" onclick="cancelEdit()">Cancel Edit</button>
+
+</form>
+</section>
+
+
+<!-- DREAM HISTORY -->
+<section>
+<h2>Dream History</h2>
+
+<div class="filters">
+    <div>
+        <label>Search</label>
+        <input type="text" id="search" placeholder="Search dreams, symbols, emotions...">
+    </div>
+
+    <div>
+        <label>Moon Phase</label>
+        <select id="moonFilter">
+            <option value="">All phases</option>
+            <option value="newMoon">New Moon</option>
+            <option value="fullMoon">Full Moon</option>
+            <option value="halfMoon">Half Moon</option>
+            <option value="waningMoon">Waning Moon</option>
+            <option value="waxingMoon">Waxing Moon</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Menstruation</label>
+        <select id="menstruationFilter">
+            <option value="">All</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Emotion</label>
+        <input type="text" id="emotionFilter" placeholder="e.g. Fear">
+    </div>
+
+    <div>
+        <label>From date</label>
+        <input type="date" id="dateFrom">
+    </div>
+
+    <div>
+        <label>To date</label>
+        <input type="date" id="dateTo">
+    </div>
+</div>
+
+<button onclick="clearFilters()" class="secondary">Clear Filters</button>
+
+<div id="dreamHistory"></div>
+</section>
+
+
+<!-- JOURNAL IMPORT / EXPORT -->
+<section>
+<h2>Dream Journal File</h2>
+
+<button onclick="exportJournal()">Download Dream Journal JSON</button>
+
+<label>Upload Dream Journal JSON</label>
+<input type="file" id="journalUpload" accept=".json,application/json">
+
+<p class="small">
+Importing can merge entries into your current journal or replace the current journal.
+</p>
+
+<h3>JSON Preview</h3>
+<pre id="journalPreview"></pre>
+</section>
+
+
+<!-- SYMBOL DICTIONARY -->
+<section>
+<h2>Symbol Dictionary</h2>
+
+<p>
+This dictionary is stored separately from your dream entries.
+Your dreams will continue to store symbols as simple strings.
+</p>
+
+<h3 id="symbolFormHeading">Add a Symbol</h3>
+
+<form id="symbolForm">
+
+<label>Symbol name</label>
+<input type="text" id="symbolName" placeholder="e.g. House" required>
+
+<label>Meaning</label>
+<textarea id="symbolMeaning" placeholder="Possible symbolic meaning"></textarea>
+
+<label>Personal Association</label>
+<textarea id="symbolAssociation" placeholder="What does this symbol mean to you personally?"></textarea>
+
+<label>Categories (separate with commas)</label>
+<input type="text" id="symbolCategories" placeholder="Inner world, Psychological">
+
+<button type="submit" id="submitSymbol">Add Symbol</button>
+<button type="button" class="secondary" onclick="cancelSymbolEdit()">Cancel Edit</button>
+
+</form>
+
+<h3>Dictionary Entries</h3>
+<input type="text" id="symbolSearch" placeholder="Search dictionary...">
+
+<div id="symbolHistory"></div>
+
+<hr>
+
+<h3>Dictionary File</h3>
+<button onclick="exportDictionary()">Download Symbol Dictionary JSON</button>
+
+<label>Upload Symbol Dictionary JSON</label>
+<input type="file" id="dictionaryUpload" accept=".json,application/json">
+
+<pre id="dictionaryPreview"></pre>
+</section>
+
+
+<script>
+
+// ============================================
+// DATA
+// ============================================
+
+let dreamJournal = {
+    dreams: []
+};
+
+let symbolDictionary = {
+    symbols: {}
+};
+
+let editingDreamIndex = null;
+let editingSymbolName = null;
+
+
+// ============================================
+// HELPERS
+// ============================================
+
+function parseCommaList(value) {
+    return value
+        .split(",")
+        .map(item => item.trim())
+        .filter(item => item.length > 0);
+}
+
+function safeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function updatePreviews() {
+    document.getElementById("journalPreview").textContent =
+        JSON.stringify(dreamJournal, null, 2);
+
+    document.getElementById("dictionaryPreview").textContent =
+        JSON.stringify(symbolDictionary, null, 2);
+}
+
+
+// ============================================
+// DREAM ENTRY
+// ============================================
+
+function getDreamFromForm() {
+    return {
+        date: document.getElementById("date").value,
+        title: document.getElementById("title").value,
+        menstruation: document.getElementById("menstruation").checked,
+        newMoon: document.getElementById("newMoon").checked,
+        fullMoon: document.getElementById("fullMoon").checked,
+        halfMoon: document.getElementById("halfMoon").checked,
+        waningMoon: document.getElementById("waningMoon").checked,
+        waxingMoon: document.getElementById("waxingMoon").checked,
+        moon: document.getElementById("moon").value,
+        dream: document.getElementById("dream").value,
+        symbols: parseCommaList(document.getElementById("symbols").value),
+        emotions: parseCommaList(document.getElementById("emotions").value),
+        personal_comments: document.getElementById("personal_comments").value,
+        personal_interpretation: document.getElementById("personal_interpretation").value,
+        interpretation_by_GPT: document.getElementById("interpretation_by_GPT").value
+    };
+}
+
+document.getElementById("dreamForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const newDream = getDreamFromForm();
+
+    if (editingDreamIndex !== null) {
+        // Preserve any additional properties in an imported dream.
+        dreamJournal.dreams[editingDreamIndex] = {
+            ...dreamJournal.dreams[editingDreamIndex],
+            ...newDream
+        };
+    } else {
+        dreamJournal.dreams.push(newDream);
+    }
+
+    cancelEdit();
+    refreshJournal();
+});
+
+function editDream(index) {
+    const dream = dreamJournal.dreams[index];
+
+    document.getElementById("date").value = dream.date || "";
+    document.getElementById("title").value = dream.title || "";
+    document.getElementById("menstruation").checked = !!dream.menstruation;
+
+    [
+        "newMoon", "fullMoon", "halfMoon",
+        "waningMoon", "waxingMoon"
+    ].forEach(id => {
+        document.getElementById(id).checked = !!dream[id];
+    });
+
+    document.getElementById("moon").value = dream.moon || "";
+    document.getElementById("dream").value = dream.dream || "";
+    document.getElementById("symbols").value = (dream.symbols || []).join(", ");
+    document.getElementById("emotions").value = (dream.emotions || []).join(", ");
+    document.getElementById("personal_comments").value = dream.personal_comments || "";
+    document.getElementById("personal_interpretation").value = dream.personal_interpretation || "";
+    document.getElementById("interpretation_by_GPT").value = dream.interpretation_by_GPT || "";
+
+    editingDreamIndex = index;
+
+    document.getElementById("formHeading").textContent = "Edit Dream";
+    document.getElementById("submitDream").textContent = "Save Changes";
+
+    document.getElementById("dreamForm").scrollIntoView({ behavior: "smooth" });
+}
+
+function cancelEdit() {
+    editingDreamIndex = null;
+    document.getElementById("dreamForm").reset();
+    document.getElementById("formHeading").textContent = "Add a Dream";
+    document.getElementById("submitDream").textContent = "Add Dream";
+}
+
+function deleteDream(index) {
+    if (!confirm("Delete this dream?")) return;
+
+    dreamJournal.dreams.splice(index, 1);
+    refreshJournal();
+}
+
+
+// ============================================
+// DREAM HISTORY, SEARCH AND FILTERS
+// ============================================
+
+function displayDreams() {
+    const container = document.getElementById("dreamHistory");
+    container.innerHTML = "";
+
+    const search = document.getElementById("search").value.toLowerCase();
+    const moonFilter = document.getElementById("moonFilter").value;
+    const menstruationFilter = document.getElementById("menstruationFilter").value;
+    const emotionFilter = document.getElementById("emotionFilter").value.toLowerCase();
+    const dateFrom = document.getElementById("dateFrom").value;
+    const dateTo = document.getElementById("dateTo").value;
+
+    const filtered = dreamJournal.dreams
+        .map((dream, index) => ({ dream, index }))
+        .filter(({ dream }) => {
+            const matchesSearch = JSON.stringify(dream).toLowerCase().includes(search);
+
+            const matchesMoon = !moonFilter || dream[moonFilter] === true;
+
+            const matchesMenstruation =
+                menstruationFilter === "" ||
+                String(!!dream.menstruation) === menstruationFilter;
+
+            const emotions = Array.isArray(dream.emotions) ? dream.emotions : [];
+            const matchesEmotion = !emotionFilter ||
+                emotions.some(e => String(e).toLowerCase().includes(emotionFilter));
+
+            const matchesFrom = !dateFrom || (dream.date || "") >= dateFrom;
+            const matchesTo = !dateTo || (dream.date || "") <= dateTo;
+
+            return matchesSearch && matchesMoon &&
+                matchesMenstruation && matchesEmotion &&
+                matchesFrom && matchesTo;
+        })
+        .sort((a, b) => (b.dream.date || "").localeCompare(a.dream.date || ""));
+
+    if (filtered.length === 0) {
+        container.textContent = "No dreams found.";
+        return;
+    }
+
+    filtered.forEach(({ dream, index }) => {
+        const div = document.createElement("div");
+        div.className = "entry";
+
+        const symbols = Array.isArray(dream.symbols) ? dream.symbols : [];
+        const emotions = Array.isArray(dream.emotions) ? dream.emotions : [];
+
+        div.innerHTML = `
+            <h3>${safeText(dream.title || "Untitled Dream")}</h3>
+            <div class="small">${safeText(dream.date || "")}</div>
+
+            <p><strong>Dream:</strong><br>${safeText(dream.dream || "")}</p>
+            <p><strong>Symbols:</strong> ${safeText(symbols.join(", "))}</p>
+            <p><strong>Emotions:</strong> ${safeText(emotions.join(", "))}</p>
+            <p><strong>Personal Comments:</strong><br>${safeText(dream.personal_comments || "")}</p>
+            <p><strong>Personal Interpretation:</strong><br>${safeText(dream.personal_interpretation || "")}</p>
+            <p><strong>GPT Interpretation:</strong><br>${safeText(dream.interpretation_by_GPT || "")}</p>
+
+            <p class="small">
+                Menstruation: ${dream.menstruation ? "Yes" : "No"} |
+                Moon: ${[
+                    dream.newMoon && "New",
+                    dream.fullMoon && "Full",
+                    dream.halfMoon && "Half",
+                    dream.waningMoon && "Waning",
+                    dream.waxingMoon && "Waxing"
+                ].filter(Boolean).join(", ") || "Not specified"}
+            </p>
+
+            <button onclick="editDream(${index})">Edit</button>
+            <button class="danger" onclick="deleteDream(${index})">Delete</button>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+function clearFilters() {
+    ["search", "moonFilter", "menstruationFilter",
+     "emotionFilter", "dateFrom", "dateTo"].forEach(id => {
+        document.getElementById(id).value = "";
+    });
+
+    displayDreams();
+}
+
+
+// ============================================
+// JOURNAL IMPORT AND EXPORT
+// ============================================
+
+function exportJournal() {
+    downloadJSON(dreamJournal, "dream_journal.json");
+}
+
+document.getElementById("journalUpload").addEventListener("change", async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const imported = JSON.parse(await file.text());
+
+        if (!imported || !Array.isArray(imported.dreams)) {
+            throw new Error("The file must contain a dreams array.");
+        }
+
+        const merge = confirm(
+            "Choose OK to merge the imported dreams with your current journal.\n" +
+            "Choose Cancel to replace your current journal."
+        );
+
+        if (merge) {
+            dreamJournal.dreams.push(...imported.dreams);
+        } else if (confirm("Replace your current journal? This cannot be undone.")) {
+            dreamJournal = imported;
+        }
+
+        refreshJournal();
+
+    } catch (error) {
+        alert("Could not import journal: " + error.message);
+    }
+
+    event.target.value = "";
+});
+
+
+// ============================================
+// SYMBOL DICTIONARY
+// ============================================
+
+document.getElementById("symbolForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("symbolName").value.trim();
+    const key = editingSymbolName || name;
+
+    if (!name) return;
+
+    const entry = {
+        meaning: document.getElementById("symbolMeaning").value,
+        personal_association: document.getElementById("symbolAssociation").value,
+        category: parseCommaList(document.getElementById("symbolCategories").value)
+    };
+
+    // Preserve the dictionary entry under the new name if renamed.
+    if (editingSymbolName && editingSymbolName !== name) {
+        delete symbolDictionary.symbols[editingSymbolName];
+    }
+
+    symbolDictionary.symbols[name] = entry;
+
+    cancelSymbolEdit();
+    refreshDictionary();
+});
+
+function editSymbol(name) {
+    const symbol = symbolDictionary.symbols[name];
+
+    document.getElementById("symbolName").value = name;
+    document.getElementById("symbolMeaning").value = symbol.meaning || "";
+    document.getElementById("symbolAssociation").value = symbol.personal_association || "";
+    document.getElementById("symbolCategories").value =
+        Array.isArray(symbol.category) ? symbol.category.join(", ") : "";
+
+    editingSymbolName = name;
+
+    document.getElementById("symbolFormHeading").textContent = "Edit Symbol";
+    document.getElementById("submitSymbol").textContent = "Save Changes";
+
+    document.getElementById("symbolForm").scrollIntoView({ behavior: "smooth" });
+}
+
+function cancelSymbolEdit() {
+    editingSymbolName = null;
+    document.getElementById("symbolForm").reset();
+    document.getElementById("symbolFormHeading").textContent = "Add a Symbol";
+    document.getElementById("submitSymbol").textContent = "Add Symbol";
+}
+
+function deleteSymbol(name) {
+    if (!confirm(`Delete "${name}" from the dictionary?`)) return;
+
+    delete symbolDictionary.symbols[name];
+    refreshDictionary();
+}
+
+function displaySymbols() {
+    const container = document.getElementById("symbolHistory");
+    const search = document.getElementById("symbolSearch").value.toLowerCase();
+
+    container.innerHTML = "";
+
+    const entries = Object.entries(symbolDictionary.symbols)
+        .filter(([name, data]) =>
+            (name + " " + JSON.stringify(data)).toLowerCase().includes(search)
+        )
+        .sort(([a], [b]) => a.localeCompare(b));
+
+    if (entries.length === 0) {
+        container.textContent = "No dictionary entries found.";
+        return;
+    }
+
+    entries.forEach(([name, data]) => {
+        const div = document.createElement("div");
+        div.className = "symbol-card";
+
+        const categories = Array.isArray(data.category)
+            ? data.category.join(", ")
+            : "";
+
+        div.innerHTML = `
+            <h3>${safeText(name)}</h3>
+            <p><strong>Meaning:</strong><br>${safeText(data.meaning || "")}</p>
+            <p><strong>Personal Association:</strong><br>${safeText(data.personal_association || "")}</p>
+            <p><strong>Categories:</strong> ${safeText(categories)}</p>
+            <button onclick="editSymbol(${JSON.stringify(name).replace(/</g, "\\u003c")})">Edit</button>
+            <button class="danger" onclick="deleteSymbol(${JSON.stringify(name).replace(/</g, "\\u003c")})">Delete</button>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+function exportDictionary() {
+    downloadJSON(symbolDictionary, "symbol_dictionary.json");
+}
+
+document.getElementById("dictionaryUpload").addEventListener("change", async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const imported = JSON.parse(await file.text());
+
+        if (!imported || !imported.symbols ||
+            typeof imported.symbols !== "object" ||
+            Array.isArray(imported.symbols)) {
+            throw new Error("The file must contain a symbols object.");
+        }
+
+        const merge = confirm(
+            "Choose OK to merge dictionary entries.\n" +
+            "Choose Cancel to replace the current dictionary."
+        );
+
+        if (merge) {
+            symbolDictionary.symbols = {
+                ...symbolDictionary.symbols,
+                ...imported.symbols
+            };
+        } else if (confirm("Replace your current dictionary?")) {
+            symbolDictionary = imported;
+        }
+
+        refreshDictionary();
+
+    } catch (error) {
+        alert("Could not import dictionary: " + error.message);
+    }
+
+    event.target.value = "";
+});
+
+
+// ============================================
+// SHARED DOWNLOAD FUNCTION
+// ============================================
+
+function downloadJSON(data, filename) {
+    const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+// ============================================
+// REFRESH
+// ============================================
+
+function refreshJournal() {
+    displayDreams();
+    updatePreviews();
+}
+
+function refreshDictionary() {
+    displaySymbols();
+    updatePreviews();
+}
+
+
+// ============================================
+// FILTER EVENT LISTENERS
+// ============================================
+
+[
+    "search", "moonFilter", "menstruationFilter",
+    "emotionFilter", "dateFrom", "dateTo"
+].forEach(id => {
+    document.getElementById(id).addEventListener("input", displayDreams);
+});
+
+document.getElementById("symbolSearch")
+    .addEventListener("input", displaySymbols);
+
+
+// ============================================
+// INITIAL DISPLAY
+// ============================================
+
+refreshJournal();
+refreshDictionary();
+
+</script>
+
+</body>
+</html>
