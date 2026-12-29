@@ -1,15 +1,16 @@
 # (collective) cyber dreams
 
-# Updated Collective Cyber Dreams v2.0
+### Updated Collective Cyber Dreams v2.0
 
-added voice record and transpricpt function to html interface, so it doesnt has to be typed, it runs local in browser http://localhost:8000/ so data is shared online with google or firefox, check requirements.txt 
-fixed data structure (symbols, emotions, people and places). Also added sleep paralysis, sleep walking, lucid dreaming 
-added Ollama run locally to interpret dreams according to C.G.Jung and at the same time ensure data isnt shared online with any third party
+()added voice record and transpricpt function to html interface (py whisper, see requirements.txt), 
+()it runs local in browser http://localhost:8000/ so data is not shared online with google or firefox, check requirements.txt 
+()fixed data structure (symbols, emotions, people and places). Also added sleep paralysis, sleep walking, lucid dreaming 
+()added Ollama run locally to interpret dreams according to C.G.Jung and at the same time ensure data isnt shared online with any third party
 
-# Print Journal as PDF
+### Print Journal as PDF
 The Script contains a function to print dream entries, each which a surreal picture summarizing the dream visually
 
-# Share dreams with friends
+### Share dreams with friends
 Future Feature will be able to combine dreams of friends and see if there are overlapping, same symbols etc.
 -----------------------------
 # Digital Dream Journal for download
