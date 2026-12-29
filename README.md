@@ -1,4 +1,17 @@
 # (collective) cyber dreams
+
+# Updated Collective Cyber Dreams v2.0
+
+added voice record and transpricpt function to html interface, so it doesnt has to be typed, it runs local in browser http://localhost:8000/ so data is shared online with google or firefox, check requirements.txt 
+fixed data structure (symbols, emotions, people and places). Also added sleep paralysis, sleep walking, lucid dreaming 
+added Ollama run locally to interpret dreams according to C.G.Jung and at the same time ensure data isnt shared online with any third party
+
+# Print Journal as PDF
+The Script contains a function to print dream entries, each which a surreal picture summarizing the dream visually
+
+# Share dreams with friends
+Future Feature will be able to combine dreams of friends and see if there are overlapping, same symbols etc.
+-----------------------------
 # Digital Dream Journal for download
 
 The goal is to create an web-browser or Client interface/giu that enables users to share their dreams in a structured way. The data is stored privately and can be shared later on for art projects and research anomously. 
@@ -44,3 +57,5 @@ Develop a dream interpretation tool/assistant that can be hosted and operated on
 
 https://www.media.mit.edu/articles/an-mit-lab-is-building-devices-to-hack-your-dreams/
 * Same state in Yoga Nidra without technology?
+
+
