@@ -2,17 +2,24 @@
 
 ### Updated Collective Cyber Dreams v2.0
 
-()added voice record and transpricpt function to html interface (py whisper, see requirements.txt), 
-()it runs local in browser http://localhost:8000/ so data is not shared online with google or firefox, check requirements.txt 
-()fixed data structure (symbols, emotions, people and places). Also added sleep paralysis, sleep walking, lucid dreaming 
-()added Ollama run locally to interpret dreams according to C.G.Jung and at the same time ensure data isnt shared online with any third party
+- added voice record and transpricpt function to html interface (py whisper, see requirements.txt), 
+- it runs local in browser http://localhost:8000/ so data is not shared online with google or firefox, check requirements.txt 
+- fixed data structure (symbols, emotions, people and places). Also added sleep paralysis, sleep walking, lucid dreaming 
+- added Ollama run locally to interpret dreams according to C.G.Jung and at the same time ensure data isnt shared online with any third party 
+
+May need to run following command on ur machine (local version of Ollama https://ollama.com/)
+
+bash
+`ollama pull llama3.2`
 
 ### Print Journal as PDF
+
 The Script contains a function to print dream entries, each which a surreal picture summarizing the dream visually
 
 ### Share dreams with friends
+
 Future Feature will be able to combine dreams of friends and see if there are overlapping, same symbols etc.
------------------------------
+~~
 # Digital Dream Journal for download
 
 The goal is to create an web-browser or Client interface/giu that enables users to share their dreams in a structured way. The data is stored privately and can be shared later on for art projects and research anomously. 
